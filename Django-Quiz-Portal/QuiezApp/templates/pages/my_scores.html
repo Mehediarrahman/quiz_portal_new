@@ -1,0 +1,97 @@
+{% extends 'base/base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm border-0 text-center">
+            <div class="card-body">
+                <h3>Your Statistics</h3>
+                <hr>
+                <div class="row">
+                    <div class="col-6">
+                        <small class="text-muted">Total Quizzes</small>
+                        <h4 class="fw-bold">{{ total_quizzes }}</h4>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted">Avg. Score</small>
+                        <h4 class="fw-bold {% if average_percentage >= 70 %}text-success{% elif average_percentage >= 40 %}text-warning{% else %}text-danger{% endif %}">
+                            {{ average_percentage }}%
+                        </h4>
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-6">
+                        <small class="text-muted">Total Score</small>
+                        <h5>{{ total_score }}</h5>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted">Total Questions</small>
+                        <h5>{{ total_questions }}</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    Quiz History
+                </h4>
+            </div>
+            <div class="card-body">
+                {% if attempts %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Quiz</th>
+                                    <th>Score</th>
+                                    <th>Percentage</th>
+                                    <th>Date</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for attempt in attempts %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ attempt.quiz.title }}</strong>
+                                    </td>
+                                    <td>{{ attempt.score }}/{{ attempt.total_questions }}</td>
+                                    <td>
+                                        {% with percentage=attempt.score|divisibleby:attempt.total_questions %}
+                                            <div class="progress" style="height: 20px;">
+                                                <div class="progress-bar {% if attempt.score|add:0 >= attempt.total_questions|add:0|divisibleby:70 %}bg-success{% elif attempt.score|add:0 >= attempt.total_questions|add:0|divisibleby:40 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                                     style="width: {% widthratio attempt.score attempt.total_questions 100 %}%;">
+                                                    {% widthratio attempt.score attempt.total_questions 100 %}%
+                                                </div>
+                                            </div>
+                                        {% endwith %}
+                                    </td>
+                                    <td>{{ attempt.attempted_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'quiz_result' attempt.id %}" class="btn btn-sm btn-outline-primary">
+                                            View
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info text-center py-5">
+                        <h5>No quizzes attempted yet!</h5>
+                        <p>Start a quiz from the dashboard to see your scores here.</p>
+                        <a href="{% url 'dashboard' %}" class="btn btn-primary mt-2">
+                            Browse Quizzes
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

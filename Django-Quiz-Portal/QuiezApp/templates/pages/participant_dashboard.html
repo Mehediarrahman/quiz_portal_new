@@ -1,0 +1,35 @@
+{% extends 'base/base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm border-0 text-center">
+            <div class="card-body">
+                <h4>{{ user.username }}</h4>
+                <p class="text-muted">{{ user.user_type }}</p>
+                <hr>
+                <p><strong>Email:</strong> {{ user.email }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Your Performance</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    
+                    Your quiz history and scores will appear here after you complete quizzes.
+                </div>
+                <div class="text-center py-5">
+                    <h5>No quizzes attempted yet</h5>
+                    <p>Start a quiz from the dashboard to see your performance here.</p>
+                    <a href="{% url 'dashboard' %}" class="btn btn-primary">
+                        Browse Quizzes
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends 'base/base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <!-- Result Summary Card -->
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header {% if percentage >= 70 %}bg-success{% elif percentage >= 40 %}bg-warning{% else %}bg-danger{% endif %} text-white text-center py-3">
+                <h2 class="mb-0">
+                    Quiz Result
+                </h2>
+            </div>
+            <div class="card-body text-center py-4">
+                <h3>{{ attempt.quiz.title }}</h3>
+                <div class="display-1 fw-bold {% if percentage >= 70 %}text-success{% elif percentage >= 40 %}text-warning{% else %}text-danger{% endif %}">
+                    {{ attempt.score }}/{{ attempt.total_questions }}
+                </div>
+                <div class="progress mb-3" style="height: 30px;">
+                    <div class="progress-bar {% if percentage >= 70 %}bg-success{% elif percentage >= 40 %}bg-warning{% else %}bg-danger{% endif %}" 
+                         role="progressbar" 
+                         style="width: {{ percentage }}%;" 
+                         aria-valuenow="{{ percentage }}" 
+                         aria-valuemin="0" 
+                         aria-valuemax="100">
+                        {{ percentage|floatformat:1 }}%
+                    </div>
+                </div>
+                <p class="lead">
+                    {% if percentage >= 70 %}
+                        Excellent! You're a quiz master!
+                    {% elif percentage >= 40 %}
+                        Good job! Keep practicing!
+                    {% else %}
+                        Need more practice. Try again!
+                    {% endif %}
+                </p>
+                <hr>
+                <div class="row">
+                    <div class="col-6">
+                        <small class="text-muted">Attempted on</small>
+                        <p class="fw-bold">{{ attempt.attempted_at|date:"F j, Y, g:i a" }}</p>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted">Correct Answers</small>
+                        <p class="fw-bold text-success">{{ attempt.score }} / {{ attempt.total_questions }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Detailed Answers -->
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-secondary text-white">
+                <h4 class="mb-0">
+                    Detailed Answers
+                </h4>
+            </div>
+            <div class="card-body">
+                {% for answer in answers %}
+                    <div class="card mb-3 {% if answer.is_correct %}border-success{% else %}border-danger{% endif %}">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                Question {{ forloop.counter }}: {{ answer.question.question }}
+                            </h5>
+                            <p class="mb-2">
+                                <strong>Your answer:</strong> 
+                                <span class="{% if answer.is_correct %}text-success{% else %}text-danger{% endif %}">
+                                    {{ answer.selected_option.option }}
+                                </span>
+                                {% if answer.is_correct %}
+                                    {% else %}
+                                    {% endif %}
+                            </p>
+                            {% if not answer.is_correct %}
+                                {% for option in answer.question.optionmodel_set.all %}
+                                    {% if option.is_correct %}
+                                        <p class="mb-0 text-success">
+                                            <strong>Correct answer:</strong> {{ option.option }}
+                                            </p>
+                                    {% endif %}
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="text-center mt-4">
+            <a href="{% url 'dashboard' %}" class="btn btn-primary">
+                Back to Dashboard
+            </a>
+            <a href="{% url 'my_scores' %}" class="btn btn-outline-secondary">
+                View All Scores
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends 'base/base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white text-center">
+                <h3 class="mb-0">
+                    Global Leaderboard
+                </h3>
+                <p class="mb-0 mt-1">Top performers across all quizzes</p>
+            </div>
+            <div class="card-body">
+                {% if leaderboard %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Participant</th>
+                                    <th>Quizzes Taken</th>
+                                    <th>Total Score</th>
+                                    <th>Avg. Percentage</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for entry in leaderboard %}
+                                <tr>
+                                    <td>
+                                        {% if forloop.counter == 1 %}
+                                            1st
+                                        {% elif forloop.counter == 2 %}
+                                            🥈 2nd
+                                        {% elif forloop.counter == 3 %}
+                                            🥉 3rd
+                                        {% else %}
+                                            {{ forloop.counter }}th
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <strong>{{ entry.participant.name }}</strong><br>
+                                        <small class="text-muted">{{ entry.participant.institution }}</small>
+                                    </td>
+                                    <td>{{ entry.total_quizzes }}</td>
+                                    <td>{{ entry.total_score }}/{{ entry.total_questions }}</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="progress flex-grow-1" style="height: 20px;">
+                                                <div class="progress-bar {% if entry.avg_percentage >= 70 %}bg-success{% elif entry.avg_percentage >= 40 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                                     style="width: {{ entry.avg_percentage }}%;">
+                                                    {{ entry.avg_percentage }}%
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info text-center py-5">
+                        <h5>No data available yet!</h5>
+                        <p>When participants complete quizzes, the leaderboard will appear here.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

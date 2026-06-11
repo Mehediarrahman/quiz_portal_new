@@ -1,0 +1,75 @@
+{% extends 'base/base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">
+                    {{ quiz.title }} - Leaderboard
+                </h3>
+            </div>
+            <div class="card-body">
+                {% if attempts %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Participant</th>
+                                    <th>Score</th>
+                                    <th>Percentage</th>
+                                    <th>Attempted On</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for attempt in attempts %}
+                                <tr>
+                                    <td>
+                                        {% if forloop.counter == 1 %}
+                                            🏆 1st
+                                        {% elif forloop.counter == 2 %}
+                                            🥈 2nd
+                                        {% elif forloop.counter == 3 %}
+                                            🥉 3rd
+                                        {% else %}
+                                            {{ forloop.counter }}th
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <strong>{{ attempt.participant.name }}</strong>
+                                    </td>
+                                    <td>{{ attempt.score }}/{{ attempt.total_questions }}</td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar {% widthratio attempt.score attempt.total_questions 100 as percentage %}{% if percentage >= 70 %}bg-success{% elif percentage >= 40 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                                 style="width: {% widthratio attempt.score attempt.total_questions 100 %}%;">
+                                                {% widthratio attempt.score attempt.total_questions 100 %}%
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ attempt.attempted_at|date:"M d, Y" }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info text-center py-5">
+                        <h5>No attempts yet for this quiz!</h5>
+                        <p>Be the first to take this quiz.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="text-center mt-4">
+            <a href="{% url 'dashboard' %}" class="btn btn-primary">
+                Back to Dashboard
+            </a>
+            <a href="{% url 'leaderboard' %}" class="btn btn-outline-secondary">
+                Global Leaderboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
